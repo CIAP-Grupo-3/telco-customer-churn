@@ -454,6 +454,18 @@ def render_perfil_cliente(fila, paleta):
             st.markdown(html_metrica, unsafe_allow_html=True)
 
 
+def render_metrica_sin_truncar(col_ui, etiqueta, valor, paleta):
+    html_metrica = (
+        f'<div style="padding-top:2px;">'
+        f'<div style="font-size:14px; color:{paleta["texto_secundario"]}; margin-bottom:6px; line-height:1.25;">{etiqueta}</div>'
+        f'<div style="font-size:28px; font-weight:600; color:{paleta["texto_principal"]}; '
+        f'line-height:1.2; white-space:normal; overflow-wrap:break-word; word-break:break-word;">{valor}</div>'
+        f'</div>'
+    )
+    with col_ui:
+        st.markdown(html_metrica, unsafe_allow_html=True)
+
+
 def render_grid_estrategias(estrategia_activa_id, estrategia_oficial_texto, paleta):
     cols = st.columns(2)
     for idx, item in enumerate(ESTRATEGIAS_GRID):
@@ -528,7 +540,7 @@ st.divider()
 k1, k2, k3 = st.columns(3)
 k1.metric("Probabilidad de fuga", f"{prob_fuga * 100:.1f}%")
 k2.metric("Estado de retención", "Contactar" if en_fuga else "Estable")
-k3.metric("Segmento asignado", nombre_cluster)
+render_metrica_sin_truncar(k3, "Segmento asignado", nombre_cluster, paleta)
 
 st.markdown("### Estrategias de retención por segmento")
 render_grid_estrategias(estrategia_id, estrategia_oficial_texto, paleta)
