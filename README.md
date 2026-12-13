@@ -73,13 +73,12 @@ El análisis de ablación confirmó que la señal más fuerte proviene de los re
 ├── README.md           # Documentación del proyecto
 └── requirements.txt    # Dependencias de Python
 ```
-
 ## Cómo reproducir el proyecto
 
 1. Clona este repositorio:
    ```bash
-   git clone [https://github.com/TU-USUARIO/TU-REPOSITORIO.git](https://github.com/TU-USUARIO/TU-REPOSITORIO.git)
-   cd TU-REPOSITORIO
+   git clone [https://github.com/CIAP-Grupo-3/telco-customer-churn.git](https://github.com/CIAP-Grupo-3/telco-customer-churn.git)
+   cd telco-customer-churn
    ```
 2. Instala las dependencias:
    ```bash
