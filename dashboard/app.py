@@ -68,40 +68,28 @@ UBIC_COLS = ["City", "Zip Code", "Latitude", "Longitude"]
 
 ESTRATEGIAS_GRID = [
     {
-        "id": "optimizacion_plan",
-        "titulo": "Plan de Menor Costo",
-        "segmento": "Fuga por Precio / Consumo Básico",
-        "accion": "Ajustar el plan a un nivel de menor cuota mensual o retirar adicionales sin uso para aliviar el gasto recurrente.",
-        "como_sirve": (
-            "Reduce de forma directa la presión sobre la factura mensual cuando el costo percibido es un factor de salida; "
-            "al cliente le sirve porque paga solo por lo que realmente usa y al negocio porque conserva la cuenta activa."
-        ),
-        "color": "#008bfb",
-        "svg": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#008bfb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'
-    },
-    {
-        "id": "onboarding_pago",
-        "titulo": "Débito Automático y Pago Fácil",
-        "segmento": "Ingreso Reciente / Pago Manual",
-        "accion": "Facilitar el cobro mediante débito automático o ajuste de fecha de pago junto con beneficios de domiciliación.",
-        "como_sirve": (
-            "Evita fricciones operativas, olvidos o cobros en momentos poco favorables, especialmente en clientes con menor "
-            "antigüedad o pago manual; al cliente le da comodidad y previsibilidad, y reduce el riesgo de baja por gestión de pago."
-        ),
-        "color": "#f59e0b",
-        "svg": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M7 15h.01"/><path d="M11 15h2"/></svg>'
-    },
-    {
         "id": "contrato_fibra",
         "titulo": "Contrato Anual + Soporte Inmediato",
         "segmento": "Fuga Temprana Alto Valor",
-        "accion": "Estabilizar la tarifa con un acuerdo anual promocional y resolver o priorizar cualquier incidencia de servicio.",
+        "accion": "Estabilizar la tarifa con un acuerdo anual promocional, priorizar soporte técnico y facilitar el pago automático.",
         "como_sirve": (
-            "En clientes de mayor cargo mensual o etapas tempranas, las alzas de tarifa o la fricción técnica suelen detonar "
-            "la fuga; esta combinación protege el valor de la cuenta y le brinda al cliente estabilidad de precio y respaldo."
+            "En clientes de mayor cargo mensual o etapas tempranas, las variaciones de tarifa o la fricción técnica suelen "
+            "detonar la fuga; ofrecer estabilidad de precio, respaldo técnico y comodidad de cobro protege el valor de la cuenta."
         ),
         "color": "#ff0051",
         "svg": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff0051" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>'
+    },
+    {
+        "id": "optimizacion_plan",
+        "titulo": "Plan de Menor Costo y Pago Fácil",
+        "segmento": "Fuga de Consumo Básico",
+        "accion": "Ajustar el plan a menor cuota mensual, retirar adicionales sin uso y activar débito automático o fecha cómoda de cobro.",
+        "como_sirve": (
+            "Alivia la factura mensual en consumos sensibles al precio y evita fricciones o cobros manuales incómodos; "
+            "el cliente paga por lo que realmente usa y el negocio conserva la relación activa."
+        ),
+        "color": "#008bfb",
+        "svg": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#008bfb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'
     },
     {
         "id": "fidelizacion_base",
@@ -109,8 +97,8 @@ ESTRATEGIAS_GRID = [
         "segmento": "Fuga de Clientes Veteranos",
         "accion": "Reconocer la permanencia del cliente con una mejora de paquete o ventaja exclusiva sin subir su cuota actual.",
         "como_sirve": (
-            "Los clientes con mayor antigüedad esperan reconocimiento por su historial; darle más valor sin subir la cuota "
-            "refuerza el vínculo y previene que busquen alternativas percibiendo falta de retribución."
+            "Los clientes con mayor antigüedad esperan reconocimiento por su historial; otorgar más valor sin aumentar la "
+            "cuota mensual refuerza la fidelidad y evita que migren por falta de beneficios acordes a su trayectoria."
         ),
         "color": "#10b981",
         "svg": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
@@ -434,19 +422,20 @@ def elegir_estrategia_id(cluster_id, nombre_cluster, fila_cliente, en_fuga):
     if "temprana" in texto or "alto valor" in texto:
         return "contrato_fibra"
 
-    contrato = str(fila_cliente.get("Contract", ""))
-    internet = str(fila_cliente.get("InternetService", ""))
-    pago = str(fila_cliente.get("PaymentMethod", ""))
-    tenure_v = float(fila_cliente.get("tenure", 12))
-    cargo_v = float(fila_cliente.get("MonthlyCharges", 70))
-
-    if cluster_id == 0 or (contrato == "Month-to-month" and internet == "Fiber optic"):
-        return "contrato_fibra"
-    if tenure_v <= 6 or pago == "Electronic check":
-        return "onboarding_pago"
-    if cargo_v >= 75.0 or cluster_id == 1:
+    if cluster_id == 2:
+        return "fidelizacion_base"
+    if cluster_id == 1:
         return "optimizacion_plan"
-    return "fidelizacion_base"
+    if cluster_id == 0:
+        return "contrato_fibra"
+
+    cargo_v = float(fila_cliente.get("MonthlyCharges", 70.0))
+    tenure_v = float(fila_cliente.get("tenure", 12.0))
+    if tenure_v >= 36:
+        return "fidelizacion_base"
+    if cargo_v < 45.0:
+        return "optimizacion_plan"
+    return "contrato_fibra"
 
 
 def construir_motivo_asignacion(fila_cliente, nombre_cluster) -> str:
@@ -504,7 +493,7 @@ def render_metrica_sin_truncar(col_ui, etiqueta, valor, paleta):
 
 
 def render_grid_estrategias(estrategia_activa_id, nombre_cluster, fila_cliente, paleta):
-    cols = st.columns(2)
+    cols = st.columns(3)
     estrategia_activa_obj = None
 
     for idx, item in enumerate(ESTRATEGIAS_GRID):
@@ -539,7 +528,7 @@ def render_grid_estrategias(estrategia_activa_id, nombre_cluster, fila_cliente, 
             f'<div style="font-size:13.5px; color:{paleta["texto_principal"]}; line-height:1.45;">{item["accion"]}</div>'
             f'</div>'
         )
-        with cols[idx % 2]:
+        with cols[idx % 3]:
             st.markdown(html_card, unsafe_allow_html=True)
 
     if estrategia_activa_obj is not None:
