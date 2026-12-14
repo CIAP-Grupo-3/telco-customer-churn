@@ -53,10 +53,10 @@ Las columnas `Satisfaction Score`, `Churn Score`, `Customer Status`, `Churn Cate
 
 | Archivo | Qué contiene |
 |---|---|
-| `graficos/01_auditoria_y_sobreajuste.png` | PR-AUC en train y validación por etapa |
-| `graficos/02_feature_selection_importancia.png` | Importancia de las variables seleccionadas |
-| `graficos/03_evaluacion_final_test.png` | Curva Precision–Recall y matrices de confusión en X_test |
-| `graficos/04_impacto_negocio_top_riesgo.png` | Bajas capturadas al contactar el Top 10/20/30 % |
+| `outputs/01_comparativa_modelos.png` | Comparativa de modelos / auditoría y PR-AUC por etapa |
+| `outputs/02_matriz_confusion_final.png` | Matriz de confusión de la evaluación final en `X_test` |
+| `outputs/03_curva_roc_final.png` | Curva ROC / evaluación final en `X_test` |
+| `outputs/04_importancia_variables.png` | Importancia de variables e impacto en negocio |
 | `resultados_optuna.csv` | Mejor ensayo de cada algoritmo |
 | `resultados_comparacion_final.csv` | Comparación en 25 folds nuevos |
 | `resultados_sensibilidad.csv` | Ablación sin referidos / sin ubicación |
@@ -78,7 +78,7 @@ Las columnas `Satisfaction Score`, `Churn Score`, `Customer Status`, `Churn Cate
 | **LightGBM** | Algoritmo de *gradient boosting* rápido, candidato en la comparación |
 | **XGBoost** | Otro candidato de *boosting* (con `enable_categorical`); resultó el ganador |
 | **Optuna** | Búsqueda automática de hiperparámetros (muestreador TPE). El estudio se guarda en SQLite para poder retomarlo |
-| **matplotlib** | Los cuatro gráficos para las diapositivas (PNG a 300 dpi) |
+| **matplotlib** | Los gráficos para las diapositivas / reportes (PNG a 300 dpi) |
 | **joblib** | Guardar el paquete final del modelo |
 | **hashlib** | Firma MD5 de la configuración para evitar mezclar puntos de control viejos con datos distintos |
 
@@ -130,7 +130,7 @@ La conclusión es que la tabla `services` se generó conociendo el resultado. Ad
 
 Se dejaron entrar porque la estrategia aprobada lo pedía, pero luego se mide cuánto depende el resultado de ellas.
 
-![Auditoría y sobreajuste](graficos/01_auditoria_y_sobreajuste.png)
+![Comparativa de modelos](outputs/01_comparativa_modelos.png)
 
 ### 2. Selección de variables (todo dentro de `X_train`)
 
@@ -194,7 +194,7 @@ Siete provienen de las tablas ampliadas de IBM; el resto, del CSV original.
 
 > La selección se hizo con los mismos folds en los que se mide su resultado, así que ese PR-AUC es algo optimista. Por eso se vuelve a medir con folds nuevos más abajo.
 
-![Importancia de variables](graficos/02_feature_selection_importancia.png)
+![Importancia de variables](outputs/04_importancia_variables.png)
 
 ### 3. Modelado y ajuste con Optuna
 
@@ -246,123 +246,3 @@ Para comparar de forma justa se reevalúa cada candidato en **25 folds nuevos** 
   "gamma": 1.11,
   "max_cat_threshold": 25
 }
-```
-</details>
-
-### 5. Sensibilidad: ¿de qué depende la mejora?
-
-Mismo modelo ganador y mismos 25 folds, quitando las variables que la auditoría marcó como dudosas:
-
-| Variante | Variables | PR-AUC Val | Dif. vs base | Folds ganados |
-|---|---|---|---|---|
-| Ganador con todas las seleccionadas | 17 | 0.7526 | +0.0830 | 25/25 |
-| Sin `Number of Referrals` | 16 | 0.7065 | +0.0369 | 25/25 |
-| Sin ubicación (Zip Code, latitud, longitud) | 14 | 0.7225 | +0.0529 | 24/25 |
-| **Sin referidos ni ubicación** | 13 | **0.6677** | −0.0020 | 11/25 |
-
-**Lectura:** al quitar referidos y ubicación, el modelo vuelve al nivel de la línea base (0.670). La mejora depende de esas variables.
-
-**Prueba de estrés geográfica.** Con `StratifiedGroupKFold` agrupado por `Zip Code`, cada código postal queda completo en train *o* en validación (zonas no vistas):
-
-| | PR-AUC |
-|---|---|
-| Train | 0.7953 |
-| Validación (Zip Codes no vistos) | 0.7230 |
-| Brecha | 0.0723 (vs 0.0391 en los 25 folds) |
-
-Muestra que la señal de ubicación se debilita en zonas nuevas. Es solo diagnóstico: el 99.4 % de los clientes de `X_test` tiene un código postal que sí aparece en entrenamiento.
-
-### 6. Calibración y umbral operativo
-
-Un modelo puede ordenar bien a los clientes pero dar probabilidades poco realistas. Con el modelo ganador se generan **probabilidades fuera de muestra** (*out-of-fold*) en `X_train` y se comparan tres opciones, ajustando cada calibrador en folds distintos a los que se evalúan:
-
-| Método | PR-AUC | Brier | ECE |
-|---|---|---|---|
-| Sin calibrar | 0.7499 | 0.1154 | 0.0125 |
-| **Sigmoide (Platt)** | 0.7493 | **0.1152** | **0.0079** |
-| Isotónica | 0.7377 | 0.1166 | 0.0117 |
-
-Se elige la **sigmoide** (menor Brier y ECE).
-
-**Umbral operativo:** el que maximiza el F1 sobre las probabilidades calibradas de validación → **0.398**. En validación: F1 0.693, precisión 0.663, recall 0.726, 29.0 % de clientes contactados.
-
-### 7. Evaluación final única sobre X_test
-
-Se entrena el modelo ganador **una sola vez** con todo `X_train`, con parámetros, calibrador y umbral ya congelados, y se evalúa en `X_test`. No se vuelve a ajustar nada después de ver este resultado.
-
-| | Umbral 0.50 | Umbral operativo (0.398) |
-|---|---|---|
-| **PR-AUC** | 0.7160 | 0.7160 |
-| Brier | 0.1220 | 0.1220 |
-| ECE | 0.0161 | 0.0161 |
-| F1 | 0.6424 | 0.6683 |
-| Precisión | 0.6755 | 0.6221 |
-| Recall | 0.6123 | 0.7219 |
-| % contactado | 24.1 % | 30.8 % |
-| Verdaderos negativos | 925 | 871 |
-| Falsos positivos | 110 | 164 |
-| Falsos negativos | 145 | 104 |
-| Verdaderos positivos | 229 | 270 |
-
-(PR-AUC, Brier y ECE no dependen del umbral.)
-
-**Incertidumbre.** Bootstrap de las mismas predicciones (2000 remuestreos): PR-AUC **0.716, IC 95 % [0.667, 0.760]**, con solo 374 bajas en la prueba. El valor de validación cruzada (0.753) cae dentro de ese intervalo.
-
-![Evaluación final](graficos/03_evaluacion_final_test.png)
-
-**Impacto de negocio: contactar solo a los clientes de mayor riesgo**
-
-| Top de riesgo | Clientes contactados | Bajas capturadas | % de bajas capturadas | Precisión | Lift vs azar |
-|---|---|---|---|---|---|
-| 10 % | 141 | 117 | 31.3 % | 83.0 % | 3.13× |
-| 20 % | 282 | 202 | 54.0 % | 71.6 % | 2.70× |
-| 30 % | 423 | 262 | 70.1 % | 61.9 % | 2.33× |
-
-![Impacto de negocio](graficos/04_impacto_negocio_top_riesgo.png)
-
-**¿Por qué X_test (0.716) queda por debajo de la validación cruzada (0.753)?** Lo más probable es una combinación de: (a) la varianza de un único conjunto de prueba con 374 bajas; (b) el optimismo acumulado de elegir variables e hiperparámetros sobre `X_train`; y (c) la dependencia de variables no validadas (referidos y ubicación).
-
-### 8. Preparación de datos e inferencia sobre clientes nuevos
-
-El notebook exporta el modelo y las reglas de preprocesamiento para poder usarlos en un dashboard o con datos nuevos:
-
-- **`modelo_churn_g3.joblib`** guarda el modelo, el calibrador (sigmoide), el umbral (0.398), la lista de variables, las categorías exactas del entrenamiento y las reglas de limpieza.
-- **`preparar_datos_churn` / `predecir_churn`** limpian datos crudos (`TotalCharges` vacío en clientes nuevos, `Zip Code` como `90001.0`, "No internet service" → "No", categorías nunca vistas → nulo) y devuelven probabilidad cruda, probabilidad calibrada y alerta.
-- **Verificación de extremo a extremo:** las predicciones del paquete cargado desde disco coinciden con las de la sección 7 (diferencia máxima 0.0) y generan 434 alertas sobre 1409 clientes.
-- **Demostración:** se simulan 3 clientes "sucios" llegando desde producción (uno con `TotalCharges` en blanco, tenure 0 y un código postal nunca visto). El pipeline los procesa sin errores y devuelve probabilidades de 0.16, 0.71 y 0.01.
-
----
-
-## Reproducibilidad
-
-| Elemento | Detalle |
-|---|---|
-| Semilla global | `SEED = 42` (partición, modelos, bootstrap) |
-| Folds de selección de variables | `random_state=2027` |
-| Folds de Optuna | `random_state=31415` |
-| Folds de confirmación (5×5) | `random_state=90210` |
-| Probabilidades fuera de muestra | `random_state=777` |
-| Prueba geográfica | `random_state=2031` |
-| Puntos de control | `ckpt_*.csv` y `optuna_g3_final.db` (se retoma si Colab se desconecta) |
-| Protección contra mezclas | Firma MD5 de variables + semilla + partición; si cambia, el notebook se detiene y pide `REINICIAR = True` |
-| Memoria | Un solo DataFrame con tipos livianos (`X_train` ≈ 0.7 MB); los Excel se liberan tras la unión |
-
-## Conclusiones y recomendaciones
-
-1. **Rendimiento honesto:** PR-AUC 0.716 en X_test (IC 95 % 0.667–0.760). Esta es la cifra que debe reportarse.
-2. **Segmentos con más churn en entrenamiento:** contrato mensual (43 %), fibra óptica (42 %) y clientes con 12 meses o menos (47 %).
-3. **Acciones sugeridas:** ofrecer cambio a contrato anual, reforzar el servicio de fibra óptica y acompañar a los clientes nuevos durante su primer año.
-4. **Campaña de retención:** contactar al 20 % de mayor riesgo captura el 54 % de las bajas con 72 % de acierto.
-
-## Limitaciones y advertencias
-
-- **Variables sin validación temporal.** Las tablas ampliadas de IBM son una fotografía trimestral (Q3) sin fecha por variable. No se puede confirmar que `Number of Referrals`, `Offer` o la ubicación existieran antes de la baja. La auditoría indica que esas tablas se generaron conociendo el resultado, por lo que **no se puede descartar fuga** en las columnas conservadas.
-- **La mejora es exploratoria.** Sin referidos ni ubicación, el PR-AUC es 0.668 (línea base 0.670). La versión defendible sin confirmación de negocio es la conservadora; confirmar con el área correspondiente que esas variables se conocen antes de la baja **antes de llevar el modelo a producción**.
-- **La línea base no se midió en X_test**, solo en validación cruzada, por lo que no es comparable con el PR-AUC de prueba. La mejora está medida únicamente en validación cruzada.
-- **Prueba pequeña.** Con 374 bajas, el PR-AUC de prueba tiene un intervalo amplio (±0.04).
-- **Umbral por F1.** El umbral operativo maximiza el F1 y no incorpora costos de la oferta de retención ni el valor del cliente.
-- **Selección e hiperparámetros** se hicieron sobre `X_train`; aun con folds nuevos, parte del optimismo es inevitable.
-
-## Autoría
-
-Grupo 3 — *(agrega aquí los nombres de los integrantes, la materia y el año)*.
