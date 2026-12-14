@@ -1,0 +1,10 @@
+numpy
+pandas
+scikit-learn
+scipy
+kmodes
+shap
+joblib
+openpyxl
+matplotlib
+seaborn
