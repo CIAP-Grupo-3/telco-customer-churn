@@ -68,34 +68,50 @@ UBIC_COLS = ["City", "Zip Code", "Latitude", "Longitude"]
 
 ESTRATEGIAS_GRID = [
     {
-        "id": "contrato_fibra",
-        "titulo": "Plan Anual + Soporte Fibra",
-        "segmento": "Fuga Temprana Alto Valor",
-        "accion": "Acompañamiento inicial en primeros meses, revisión de plan/soporte y beneficios en débito automático.",
-        "color": "#ff0051",
-        "svg": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff0051" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>'
-    },
-    {
-        "id": "onboarding_pago",
-        "titulo": "Acompañamiento y Pago Automático",
-        "segmento": "Ingreso Reciente / Pago Manual",
-        "accion": "Planes de entrada claros, facilidades de pago digital y oferta de contrato con tarifa estable.",
-        "color": "#f59e0b",
-        "svg": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M7 15h.01"/><path d="M11 15h2"/></svg>'
-    },
-    {
         "id": "optimizacion_plan",
-        "titulo": "Optimización de Tarifa",
-        "segmento": "Fuga de Consumo Básico",
-        "accion": "Ajustar el plan a su uso real o sumar beneficios del paquete actual sin subir la cuota.",
+        "titulo": "Plan de Menor Costo",
+        "segmento": "Fuga por Precio / Consumo Básico",
+        "accion": "Ajustar el plan a un nivel de menor cuota mensual o retirar adicionales sin uso para aliviar el gasto recurrente.",
+        "como_sirve": (
+            "Reduce de forma directa la presión sobre la factura mensual cuando el costo percibido es un factor de salida; "
+            "al cliente le sirve porque paga solo por lo que realmente usa y al negocio porque conserva la cuenta activa."
+        ),
         "color": "#008bfb",
         "svg": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#008bfb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'
     },
     {
+        "id": "onboarding_pago",
+        "titulo": "Débito Automático y Pago Fácil",
+        "segmento": "Ingreso Reciente / Pago Manual",
+        "accion": "Facilitar el cobro mediante débito automático o ajuste de fecha de pago junto con beneficios de domiciliación.",
+        "como_sirve": (
+            "Evita fricciones operativas, olvidos o cobros en momentos poco favorables, especialmente en clientes con menor "
+            "antigüedad o pago manual; al cliente le da comodidad y previsibilidad, y reduce el riesgo de baja por gestión de pago."
+        ),
+        "color": "#f59e0b",
+        "svg": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M7 15h.01"/><path d="M11 15h2"/></svg>'
+    },
+    {
+        "id": "contrato_fibra",
+        "titulo": "Contrato Anual + Soporte Inmediato",
+        "segmento": "Fuga Temprana Alto Valor",
+        "accion": "Estabilizar la tarifa con un acuerdo anual promocional y resolver o priorizar cualquier incidencia de servicio.",
+        "como_sirve": (
+            "En clientes de mayor cargo mensual o etapas tempranas, las alzas de tarifa o la fricción técnica suelen detonar "
+            "la fuga; esta combinación protege el valor de la cuenta y le brinda al cliente estabilidad de precio y respaldo."
+        ),
+        "color": "#ff0051",
+        "svg": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff0051" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>'
+    },
+    {
         "id": "fidelizacion_base",
-        "titulo": "Fidelización Continua",
-        "segmento": "Fuga de Clientes Veteranos / Estable",
-        "accion": "Revisión personalizada de plan por antigüedad, beneficios de fidelización y mejora contractual.",
+        "titulo": "Beneficio por Antigüedad",
+        "segmento": "Fuga de Clientes Veteranos",
+        "accion": "Reconocer la permanencia del cliente con una mejora de paquete o ventaja exclusiva sin subir su cuota actual.",
+        "como_sirve": (
+            "Los clientes con mayor antigüedad esperan reconocimiento por su historial; darle más valor sin subir la cuota "
+            "refuerza el vínculo y previene que busquen alternativas percibiendo falta de retribución."
+        ),
         "color": "#10b981",
         "svg": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
     }
@@ -407,8 +423,9 @@ def asignar_cluster_cliente(cliente_df, pipe_cluster, meta_cluster, df_clusters_
 
 
 def elegir_estrategia_id(cluster_id, nombre_cluster, fila_cliente, en_fuga):
-    if not en_fuga and cluster_id == 2:
-        return "fidelizacion_base"
+    if not en_fuga:
+        return None
+
     texto = str(nombre_cluster).lower()
     if "veterano" in texto:
         return "fidelizacion_base"
@@ -430,6 +447,26 @@ def elegir_estrategia_id(cluster_id, nombre_cluster, fila_cliente, en_fuga):
     if cargo_v >= 75.0 or cluster_id == 1:
         return "optimizacion_plan"
     return "fidelizacion_base"
+
+
+def construir_motivo_asignacion(fila_cliente, nombre_cluster) -> str:
+    partes = []
+    if "tenure" in fila_cliente.index and pd.notna(fila_cliente["tenure"]):
+        partes.append(f"antigüedad de {int(float(fila_cliente['tenure']))} meses")
+    if "MonthlyCharges" in fila_cliente.index and pd.notna(fila_cliente["MonthlyCharges"]):
+        partes.append(f"cargo mensual de ${float(fila_cliente['MonthlyCharges']):.2f}")
+    if "Contract" in fila_cliente.index and pd.notna(fila_cliente["Contract"]):
+        partes.append(f"contrato {formatear_valor_perfil(fila_cliente['Contract'])}")
+    if "PaymentMethod" in fila_cliente.index and pd.notna(fila_cliente["PaymentMethod"]):
+        partes.append(f"pago mediante {formatear_valor_perfil(fila_cliente['PaymentMethod'])}")
+
+    resumen_cliente = ", ".join(partes)
+    if resumen_cliente:
+        return (
+            f"Se asignó dentro del segmento «{nombre_cluster}» por su nivel de riesgo de fuga "
+            f"y su perfil actual ({resumen_cliente})."
+        )
+    return f"Se asignó dentro del segmento «{nombre_cluster}» por su nivel de riesgo de fuga y perfil actual."
 
 
 def render_perfil_cliente(fila, paleta):
@@ -466,16 +503,19 @@ def render_metrica_sin_truncar(col_ui, etiqueta, valor, paleta):
         st.markdown(html_metrica, unsafe_allow_html=True)
 
 
-def render_grid_estrategias(estrategia_activa_id, estrategia_oficial_texto, paleta):
+def render_grid_estrategias(estrategia_activa_id, nombre_cluster, fila_cliente, paleta):
     cols = st.columns(2)
+    estrategia_activa_obj = None
+
     for idx, item in enumerate(ESTRATEGIAS_GRID):
-        activa = (item["id"] == estrategia_activa_id)
+        activa = (estrategia_activa_id is not None and item["id"] == estrategia_activa_id)
+        if activa:
+            estrategia_activa_obj = item
         borde_color = item["color"] if activa else paleta["borde_suave"]
         grosor_borde = "2px" if activa else "1px"
         fondo_card = paleta["card_activa_bg"] if activa else paleta["card_inactiva_bg"]
         opacidad = "1.0" if activa else "0.38"
         sombra = f"box-shadow:0 0 16px {item['color']}33;" if activa else ""
-        accion_texto = estrategia_oficial_texto if (activa and estrategia_oficial_texto) else item["accion"]
 
         insignia = (
             f'<span style="background:{item["color"]}; color:#ffffff; padding:2px 8px; '
@@ -496,11 +536,27 @@ def render_grid_estrategias(estrategia_activa_id, estrategia_oficial_texto, pale
             f'</div>'
             f'{insignia}'
             f'</div>'
-            f'<div style="font-size:13.5px; color:{paleta["texto_principal"]}; line-height:1.45;">{accion_texto}</div>'
+            f'<div style="font-size:13.5px; color:{paleta["texto_principal"]}; line-height:1.45;">{item["accion"]}</div>'
             f'</div>'
         )
         with cols[idx % 2]:
             st.markdown(html_card, unsafe_allow_html=True)
+
+    if estrategia_activa_obj is not None:
+        motivo_texto = construir_motivo_asignacion(fila_cliente, nombre_cluster)
+        detalle_html = (
+            f'<div style="background:{paleta["card_activa_bg"]}; border-left:4px solid {estrategia_activa_obj["color"]}; '
+            f'border-top:1px solid {paleta["borde_suave"]}; border-right:1px solid {paleta["borde_suave"]}; '
+            f'border-bottom:1px solid {paleta["borde_suave"]}; border-radius:10px; padding:14px 16px; margin-top:4px;">'
+            f'<div style="font-size:14px; font-weight:700; color:{estrategia_activa_obj["color"]}; margin-bottom:8px;">'
+            f'{estrategia_activa_obj["titulo"]}</div>'
+            f'<p style="font-size:13.5px; color:{paleta["texto_principal"]}; line-height:1.5; margin:0 0 8px 0;">'
+            f'{estrategia_activa_obj["como_sirve"]}</p>'
+            f'<p style="font-size:13.5px; color:{paleta["texto_principal"]}; line-height:1.5; margin:0;">'
+            f'{motivo_texto}</p>'
+            f'</div>'
+        )
+        st.markdown(detalle_html, unsafe_allow_html=True)
 
 
 # --- Carga de datos y modelos ---
@@ -513,7 +569,6 @@ if paquete is None:
 df_demo = cargar_dataset_unificado(".")
 df_clusters_test = pd.read_csv("G3_clientes_clusters_test.csv") if os.path.exists("G3_clientes_clusters_test.csv") else None
 nombres_clusters = {int(k): v for k, v in meta_cluster.get("nombres_clusters", {}).items()}
-estrategias_clusters = {int(k): v for k, v in meta_cluster.get("estrategias_clusters", {}).items()}
 
 st.title("Gestión de Retención de Clientes")
 st.caption("Consulta individual por código de cliente · Grupo 3 CIAP")
@@ -529,10 +584,16 @@ else:
 render_perfil_cliente(fila_sel, paleta)
 
 prob_fuga, en_fuga, _, X_listo = predecir_probabilidad_calibrada(fila_sel, paquete)
-cluster_id = asignar_cluster_cliente(fila_sel, pipe_cluster, meta_cluster, df_clusters_test)
-nombre_cluster = nombres_clusters.get(cluster_id, f"Segmento {cluster_id}")
-estrategia_id = elegir_estrategia_id(cluster_id, nombre_cluster, fila_sel.iloc[0], en_fuga)
-estrategia_oficial_texto = estrategias_clusters.get(cluster_id) if en_fuga else None
+
+if en_fuga:
+    cluster_id = asignar_cluster_cliente(fila_sel, pipe_cluster, meta_cluster, df_clusters_test)
+    nombre_cluster = nombres_clusters.get(cluster_id, f"Segmento {cluster_id}")
+    estrategia_id = elegir_estrategia_id(cluster_id, nombre_cluster, fila_sel.iloc[0], en_fuga)
+else:
+    cluster_id = None
+    nombre_cluster = "No aplica (Cliente estable)"
+    estrategia_id = None
+
 shap_vals, nombres_vars = calcular_shap_individual(paquete["modelo"], X_listo)
 
 st.divider()
@@ -543,7 +604,10 @@ k2.metric("Estado de retención", "Contactar" if en_fuga else "Estable")
 render_metrica_sin_truncar(k3, "Segmento asignado", nombre_cluster, paleta)
 
 st.markdown("### Estrategias de retención por segmento")
-render_grid_estrategias(estrategia_id, estrategia_oficial_texto, paleta)
+if en_fuga:
+    render_grid_estrategias(estrategia_id, nombre_cluster, fila_sel.iloc[0], paleta)
+else:
+    st.info("Cliente por debajo del umbral de fuga: no se asigna segmento ni estrategia de retención.")
 
 st.markdown("### Explicabilidad de la predicción")
 render_barplot_shap(shap_vals, nombres_vars, paleta)
