@@ -10,38 +10,40 @@ Solución analítica integral diseñada para anticipar el abandono de clientes (
 
 Actualmente, el **27% de la cartera de clientes abandona el servicio**, impactando directamente los ingresos recurrentes y el margen anual. Dado que adquirir un cliente nuevo cuesta varias veces más que retener a uno actual, el negocio necesita pasar de descuentos reactivos y masivos a una **retención focalizada** solo en quienes realmente están en riesgo.
 
+---
+
 ## La Solución: Dashboard Comercial de Doble Motor
 
-Nuestro entregable principal es un **Dashboard operativo** que traduce la analítica avanzada en decisiones diarias para el equipo comercial, integrando la inferencia secuencial de dos modelos de Machine Learning:
+Nuestro entregable principal es un **Dashboard operativo** que traduce la analítica avanzada en decisiones diarias para el equipo comercial, conectando dos etapas de análisis de forma secuencial:
 
 ```text
 [Datos del Cliente]
         │
         ▼
-┌─────────────────────────────────────────┐
-│ MOTOR 1 · Clasificador de Fuga (XGBoost)│
-│ Calcula la probabilidad real de fuga    │
-└───────────────────┬─────────────────────┘
+┌───────────────────────────────────────────┐
+│ MOTOR 1 · Modelo de Clasificación de Fuga │
+│ Estima el nivel de riesgo de abandono     │
+└───────────────────┬───────────────────────┘
                     │
         ┌───────────┴───────────┐
         ▼                       ▼
-  Probabilidad < 0.40     Probabilidad ≥ 0.40
- (Cliente Estable / No)   (Alerta de Fuga / Sí)
+   Riesgo < 40%            Riesgo ≥ 40%
+ (Cliente Estable)       (Alerta de Fuga)
         │                       │
         ▼                       ▼
-  No se ejecuta el       ┌────────────────────────────────────────┐
-  clustering ni se       │ MOTOR 2 · Segmentación (K-Prototypes)  │
-  gasta presupuesto      │ Asigna uno de los 3 arquetipos de fuga │
-  en retención.          └───────────────────┬────────────────────┘
+  No se ejecuta la       ┌──────────────────────────────────────────┐
+  segmentación ni se     │ MOTOR 2 · Modelo de Segmentación         │
+  gasta presupuesto      │ Asigna uno de los 3 perfiles de fuga     │
+  en retención.          └───────────────────┬──────────────────────┘
                                              │
                                              ▼
                                  [Recomendación de Oferta
                                   Personalizada en Dashboard]
 ```
 
-### ¿Cómo funciona el flujo de decisión?
-1. **Filtro inteligente de riesgo (Clasificación):** Al ingresar un cliente, el modelo supervisado estima su probabilidad calibrada de fuga. Si el cliente es clasificado como **No Fuga** (por debajo del umbral operativo de `0.40`), el sistema detiene el flujo: **no se ejecuta el modelo de clustering ni se emiten ofertas innecesarias**, protegiendo el margen comercial.
-2. **Diagnóstico del perfil (Clustering):** Únicamente cuando el cliente supera la alerta de riesgo, el segundo motor asigna su perfil de fuga para recomendar la acción de retención exacta.
+### ¿Cómo funciona el flujo de uso?
+1. **Filtro inteligente de riesgo (Clasificación):** Al consultar o ingresar un cliente en el dashboard, el primer modelo evalúa su probabilidad de abandonar el servicio. Si el cliente se clasifica como **estable** (por debajo del umbral operativo del `40%`), el sistema detiene el flujo: **no se segmenta ni se emiten ofertas innecesarias**, protegiendo el margen comercial.
+2. **Diagnóstico del perfil (Clustering):** Únicamente cuando el cliente activa la alerta de fuga, el segundo modelo identifica a qué arquetipo pertenece para recomendarle al asesor la acción de retención exacta.
 
 ---
 
@@ -57,26 +59,28 @@ Nuestro entregable principal es un **Dashboard operativo** que traduce la analí
 
 ## Impacto comercial comprobado
 
-Validado sobre **1.409 clientes nunca vistos**:
-* **Focalización extrema (Top 10% de riesgo · 141 clientes):** 8 de cada 10 clientes contactados (**83.0% de precisión**) iban a cancelar, frenando el **31.3%** de todas las bajas (*Lift* de **3.13x** frente al azar).
-* **Cobertura amplia (Top 30% de riesgo · 423 clientes):** Captura el **70.1%** de las fugas totales mientras protege a **871 clientes fieles** sin molestarlos con campañas innecesarias.
+Validado sobre **1.409 clientes nunca vistos** por la solución:
+- **Focalización extrema (Top 10% de riesgo · 141 clientes):** 8 de cada 10 clientes contactados (**83.0% de acierto**) realmente iban a cancelar, logrando frenar el **31.3%** de todas las bajas (más de **3 veces más efectivo** que contactar clientes al azar).
+- **Cobertura amplia (Top 30% de riesgo · 423 clientes):** Captura el **70.1%** de las fugas totales mientras protege a **871 clientes fieles** sin molestarlos con campañas ni descuentos innecesarios.
 
 ---
 
 ## Video de la demo
 
-Puede ver la demostración del funcionamiento del dashboard producto del proyecto en el siguiente enlace de Youtube: (https://youtu.be/EvaTa4xPNi0)
+Puedes ver la demostración del funcionamiento del dashboard en [este video de YouTube](https://youtu.be/EvaTa4xPNi0).
 
 ---
 
 ## Estructura del repositorio y documentación técnica
 
-Para mantener la solución modular y reproducible, el detalle metodológico y técnico de cada componente se encuentra dentro de su carpeta correspondiente:
+Para mantener la solución modular y reproducible, todo el detalle metodológico, los algoritmos utilizados y las métricas técnicas se encuentran documentados dentro de cada carpeta:
 
-* 📁 **[`data/`](data/):** Dataset base de Telco y tablas complementarias de IBM (`services`, `location`, `population`, `status`).
-* 📁 **[`classifier/`](classifier/README.md):** Metodología del modelo supervisado (`XGBoost`), justificación de métricas (`PR-AUC`), manejo de desbalanceo, optimización con Optuna y análisis de sensibilidad.
-* 📁 **[`clustering/`](clustering/README.md):** Segmentación no supervisada (`K-Prototypes`), selección de variables, elección de $K=3$ con *Silhouette Score* (distancia Gower) y explicabilidad con árboles y SHAP.
-* 📁 **[`dashboard/`](dashboard/):** Código fuente e instrucciones de despliegue del Dashboard interactivo.
+- 📁 **[`data/`](data/):** Fuentes de datos utilizadas para construir la solución.
+- 📁 **[`classifier/`](classifier/README.md):** Documentación técnica, notebooks y validación del modelo de clasificación de fuga.
+- 📁 **[`clustering/`](clustering/README.md):** Documentación técnica, notebooks y perfilamiento del modelo de segmentación de clientes.
+- 📁 **[`dashboard/`](dashboard/):** Código fuente e instrucciones de despliegue de la aplicación interactiva.
+
+---
 
 ## Instalación rápida
 
@@ -90,3 +94,11 @@ Para mantener la solución modular y reproducible, el detalle metodológico y t�
    pip install -r requirements.txt
    ```
 3. Consulta las instrucciones dentro de [`dashboard/`](dashboard/) para levantar la aplicación.
+
+---
+
+## Integrantes (Equipo 3)
+
+- **Jeremías Alexsander Moreira Reyes**
+- **Camila Estefania Llanos Vélez**
+- **Erick Joel Tomalá Baque**
