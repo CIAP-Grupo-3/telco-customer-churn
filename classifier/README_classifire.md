@@ -23,7 +23,7 @@ El trabajo integra el dataset clásico *Telco Customer Churn* de IBM con tres ta
 | Top 10 % de mayor riesgo | 83.0 % de precisión, lift 3.13× |
 | Top 20 % de mayor riesgo | captura el 54 % de las bajas con 72 % de acierto |
 
-**Advertencia importante:** la mejora sobre la línea base depende casi por completo de `Number of Referrals` y de la ubicación (`Zip Code`, latitud, longitud), variables de las tablas ampliadas de IBM cuya disponibilidad *antes* de la baja no se puede confirmar. Sin ellas el modelo queda al nivel de la línea base (PR-AUC 0.668). Ver [Limitaciones](#limitaciones-y-advertencias).
+**Advertencia importante:** la mejora sobre la línea base depende casi por completo de `Number of Referrals` y de la ubicación (`Zip Code`, latitud, longitud), variables de las tablas ampliadas de IBM cuya disponibilidad *antes* de la baja no se puede confirmar. Sin ellas el modelo queda al nivel de la línea base (PR-AUC 0.668). Ver [Limitaciones y advertencias](#limitaciones-y-advertencias).
 
 ---
 
@@ -40,6 +40,8 @@ El trabajo integra el dataset clásico *Telco Customer Churn* de IBM con tres ta
 Total de variables candidatas: **35** (19 base + 11 servicios + 4 ubicación + 1 población).
 
 Las columnas `Satisfaction Score`, `Churn Score`, `Customer Status`, `Churn Category` y `Churn Reason` ni siquiera se cargan: solo existen después de la baja o la predicen casi perfecto.
+
+---
 
 ## Cómo ejecutarlo
 
@@ -60,7 +62,7 @@ Las columnas `Satisfaction Score`, `Churn Score`, `Customer Status`, `Churn Cate
 | `resultados_optuna.csv` | Mejor ensayo de cada algoritmo |
 | `resultados_comparacion_final.csv` | Comparación en 25 folds nuevos |
 | `resultados_sensibilidad.csv` | Ablación sin referidos / sin ubicación |
-| `resultados_test_final.csv` y `resultados_test_top_riesgo.csv` | Resultados únicos sobre X_test |
+| `resultados_test_final.csv` y `resultados_test_top_riesgo.csv` | Resultados únicos sobre `X_test` |
 | `mejores_parametros.json` | Hiperparámetros de cada algoritmo |
 | `variables_seleccionadas_clustering.txt` | Lista final de 17 variables |
 | `modelo_churn_g3.joblib` | Modelo, calibrador, umbral y reglas de preprocesamiento listos para un dashboard |
@@ -118,7 +120,7 @@ La *fuga de datos* ocurre cuando el modelo usa información que no estaría disp
 | `Internet Type = Cable` con fibra en el CSV | 42 clientes, **churn 100 %** | Se excluye: contradice al CSV y separa la respuesta |
 | `Tenure in Months` = `tenure` | 99.9 % iguales | Se excluye: columna repetida |
 | `Total Charges` = `TotalCharges` | 99.9 % iguales | Se excluye: columna repetida |
-| `Total Revenue` = cargos − reembolsos + extras + larga distancia | 100 % de las filas | Se filtra en la selección |
+| `Total Revenue` vs `TotalCharges` | Casi idéntica (Spearman 0.98) | Se filtra en la selección |
 | `Referred a Friend` = (`Number of Referrals` > 0) | 100 % | Se filtra en la selección |
 
 La conclusión es que la tabla `services` se generó conociendo el resultado. Además, para las variables que **sí** se conservan hay dos alertas:
@@ -246,3 +248,34 @@ Para comparar de forma justa se reevalúa cada candidato en **25 folds nuevos** 
   "gamma": 1.11,
   "max_cat_threshold": 25
 }
+```
+</details>
+
+### 5. Calibración y umbral operativo
+
+Con las predicciones *out-of-fold* del modelo ganador sobre `X_train`, se comparan calibración **sigmoide (Platt)** e **isotónica** usando *Brier score* y *ECE*.
+
+- **Calibrador elegido:** **Sigmoide**, por ofrecer probabilidades bien calibradas sin sobreajustar los extremos.
+- **Umbral operativo:** **`0.398`** (redondeado a `0.40` en el dashboard), seleccionado sobre `X_train` para equilibrar la captura de bajas (*recall*) y la precisión de las alertas comerciales.
+
+### 6. Evaluación final en `X_test`
+
+El conjunto de prueba (`1.409` clientes, `374` bajas) se evalúa **una única vez** con el modelo congelado y calibrado:
+
+- **PR-AUC:** **0.716** (IC 95 % bootstrap: `[0.667, 0.760]`).
+- **Con umbral `0.398`:** Recall **0.722**, Precisión **0.622**, F1 **0.668**.
+- **Top 10 % de riesgo (141 clientes):** **83.0 %** de precisión, capturando el **31.3 %** de todas las bajas (*Lift* **3.13×**).
+- **Top 20 % de riesgo (282 clientes):** **72.0 %** de precisión, capturando el **54.0 %** de todas las bajas.
+- **Top 30 % de riesgo (423 clientes):** captura el **70.1 %** de las bajas totales.
+
+![Matriz de confusión final](outputs/02_matriz_confusion_final.png)
+
+![Curva ROC final](outputs/03_curva_roc_final.png)
+
+---
+
+## Limitaciones y advertencias
+
+1. **Dependencia de variables ampliadas:** El análisis de ablación demuestra que casi toda la ganancia sobre la línea base proviene de `Number of Referrals` y de la ubicación (`Zip Code`, `Latitude`, `Longitude`). Sin ellas (modelo conservador de 13 variables), el PR-AUC vuelve a `0.6674`. Antes de llevar el modelo a producción, el negocio debe confirmar que el conteo de referidos se registra *antes* del evento de baja.
+2. **Sensibilidad geográfica:** En el dataset de IBM, ciertos códigos postales (como San Diego, con 66.5 % de churn) concentran tasas atípicas de abandono. Al evaluar con `StratifiedGroupKFold` agrupando por `Zip Code`, el rendimiento cae ligeramente, lo que indica que el modelo puede perder precisión si la empresa se expande a zonas geográficas nuevas no vistas en entrenamiento.
+3. **Uso operativo:** El paquete `modelo_churn_g3.joblib` encapsula el preprocesamiento, el clasificador, el calibrador y el umbral operativo para integrarse directamente con el motor de segmentación y el dashboard comercial.
