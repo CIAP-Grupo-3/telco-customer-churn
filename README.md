@@ -63,6 +63,12 @@ Validado sobre **1.409 clientes nunca vistos**:
 
 ---
 
+## Video de la demo
+
+Puede ver la demostración del funcionamiento del dashboard producto del proyecto en el siguiente enlace de Youtube: (https://youtu.be/EvaTa4xPNi0)
+
+---
+
 ## Estructura del repositorio y documentación técnica
 
 Para mantener la solución modular y reproducible, el detalle metodológico y técnico de cada componente se encuentra dentro de su carpeta correspondiente:
