@@ -1,0 +1,86 @@
+{
+  "algoritmo": "KPrototypes (Huang, 1998) — datos mixtos",
+  "k_optimo": 3,
+  "seed": 42,
+  "poblacion_entrenamiento": "Solo clientes con Churn == 'Yes' (y == 1)",
+  "metrica_seleccion_k": "Silhouette Score sobre matriz de disimilitud mixta de Gower",
+  "fuente_probabilidades_fuga": "RESPALDO ALINEADO (misma partición SEED=42)",
+  "fuente_shap": "ÁRBOL EXPLICATIVO ALINEADO (sobre partición fugados test)",
+  "tablas_ibm_unidas": [
+    "services.xlsx",
+    "population.xlsx"
+  ],
+  "columnas_numericas_clustering": [
+    "tenure",
+    "MonthlyCharges",
+    "Number of Referrals",
+    "Avg Monthly Long Distance Charges",
+    "Avg Monthly GB Download"
+  ],
+  "columnas_categoricas_clustering": [
+    "Senior Citizen",
+    "Partner",
+    "Multiple Lines",
+    "Internet Service",
+    "Online Security",
+    "Online Backup",
+    "Device Protection",
+    "Tech Support",
+    "Streaming TV",
+    "Streaming Movies",
+    "Contract",
+    "Paperless Billing",
+    "Payment Method",
+    "Offer",
+    "Streaming Music",
+    "Unlimited Data"
+  ],
+  "nombres_clusters": {
+    "2": "Fuga Temprana Alto Valor (Baja Antigüedad / Factura Alta)",
+    "0": "Fuga de Consumo Básico (Baja Antigüedad / Factura Baja)",
+    "1": "Fuga de Clientes Veteranos (Alta Antigüedad / Factura Alta)"
+  },
+  "estrategias_clusters": {
+    "2": "Acompañamiento temprano en primeros meses, soporte técnico prioritario y ajuste de plan/débito automático; atención guiada y canales simples para adultos mayores (25% del grupo); ofertas enfocadas en hogares sin dependientes (94%).",
+    "0": "Planes de entrada claros, facilidades de pago y oferta de permanencia con tarifa estable; ofertas enfocadas en hogares sin dependientes (87%).",
+    "1": "Revisión de plan por antigüedad, beneficios de fidelización y mejora contractual; atención guiada y canales simples para adultos mayores (37% del grupo); ofertas enfocadas en hogares sin dependientes (96%); paquetes o beneficios vinculados a contenido/streaming."
+  },
+  "columnas_entrada": [
+    "City",
+    "Zip Code",
+    "Gender",
+    "Senior Citizen",
+    "Partner",
+    "Dependents",
+    "tenure",
+    "Phone Service",
+    "Multiple Lines",
+    "Internet Service",
+    "Online Security",
+    "Online Backup",
+    "Device Protection",
+    "Tech Support",
+    "Streaming TV",
+    "Streaming Movies",
+    "Contract",
+    "Paperless Billing",
+    "Payment Method",
+    "MonthlyCharges",
+    "TotalCharges",
+    "Number of Referrals",
+    "Offer",
+    "Avg Monthly Long Distance Charges",
+    "Avg Monthly GB Download",
+    "Streaming Music",
+    "Unlimited Data",
+    "Total Refunds",
+    "Total Extra Data Charges",
+    "Total Long Distance Charges",
+    "Population"
+  ],
+  "archivos_requeridos_dashboard": [
+    "G3_pipeline_clustering.joblib",
+    "g3_cluster_utils.py",
+    "G3_clusters_metadata.json"
+  ]
+}
