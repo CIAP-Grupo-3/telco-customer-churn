@@ -98,7 +98,7 @@ Puedes ver la demostración del funcionamiento del dashboard en [este video de Y
 Para mantener la solución modular y reproducible, todo el detalle metodológico, los algoritmos utilizados y las métricas técnicas se encuentran documentados dentro de cada carpeta:
 
 - 📁 **[`data/`](data/):** Fuentes de datos utilizadas para construir la solución.
-- 📁 **[`classifier/`](classifier/README_classifire.md):** Documentación técnica, notebooks y validación del modelo de clasificación de fuga.
+- 📁 **[`classifier/`](classifier/README.md):** Documentación técnica, notebooks y validación del modelo de clasificación de fuga.
 - 📁 **[`clustering/`](clustering/README.md):** Documentación técnica, notebooks y perfilamiento del modelo de segmentación de clientes.
 - 📁 **[`dashboard/`](dashboard/):** Código fuente e instrucciones de despliegue de la aplicación interactiva.
 
