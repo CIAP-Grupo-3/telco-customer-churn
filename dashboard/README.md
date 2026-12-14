@@ -12,7 +12,7 @@ El dashboard opera bajo un enfoque de **doble motor** integrado en `app.py`:
    - Integra el dataset base de clientes con las tablas de servicios, ubicación y población (`Zip Code`), normalizando etiquetas categóricas (`"No internet service"` y `"No phone service"` a `"No"`) e imputando `TotalCharges = 0.0` en clientes nuevos (`tenure == 0`).
    - Alinea las columnas requeridas según `meta_churn_g3.json`, convierte variables numéricas y aplica las categorías exactas (`pd.Categorical`) esperadas por el modelo.
 2. **Predicción calibrada y decisión operativa (`predecir_probabilidad_calibrada`):**
-   - Calcula la probabilidad bruta mediante **XGBoost** (`modelo_churn_g3.json`) y aplica la calibración configurada en los metadatos (`sigmoide_logit` sobre log-odds o calibración isotónica) para obtener una probabilidad bien calibrada.
+   - Calcula la probabilidad bruta mediante **XGBoost** (`modelo_churn_g3.json`) y aplica la calibración configurada en la metadata para obtener una probabilidad bien calibrada.
    - Evalúa la probabilidad calibrada contra el umbral operativo (`0.398` por defecto o el especificado en `meta_churn_g3.json`) para clasificar el estado del cliente (`Contactar` vs. `Estable`).
 3. **Segmentación condicional y asignación de estrategia (`asignar_cluster_cliente` y `elegir_estrategia_id`):**
    - La segmentación y la estrategia se activan **únicamente cuando el cliente supera el umbral de fuga** (`en_fuga == True`). Si el cliente es estable, se indica `"No aplica (Cliente estable)"` sin activar estrategias.
