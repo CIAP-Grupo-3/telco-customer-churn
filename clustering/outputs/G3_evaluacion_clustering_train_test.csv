@@ -1,0 +1,3 @@
+Partición_Fugados,N_Clientes,Silhouette_Gower,Costo_KPrototypes
+Train Fugados (80%),1495,0.1261961268405979,8128.599060240583
+Test Fugados (20%),374,0.13182518082053946,

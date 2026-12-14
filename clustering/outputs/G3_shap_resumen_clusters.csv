@@ -1,0 +1,4 @@
+Cluster,Nombre_Cluster,Fuente_SHAP,Top_5_Drivers_SHAP
+0,Fuga de Consumo Básico (Baja Antigüedad / Factura Baja),ÁRBOL EXPLICATIVO ALINEADO (sobre partición fugados test),tenure (+0.430) | Contract_Month-to-month (+0.421) | Internet Service_Fiber optic (-0.338) | Number of Referrals (+0.210) | Avg Monthly GB Download (-0.070)
+1,Fuga de Clientes Veteranos (Alta Antigüedad / Factura Alta),ÁRBOL EXPLICATIVO ALINEADO (sobre partición fugados test),Number of Referrals (+0.381) | Contract_Month-to-month (+0.043) | tenure (-0.365) | Internet Service_Fiber optic (+0.213) | MonthlyCharges (+0.144)
+2,Fuga Temprana Alto Valor (Baja Antigüedad / Factura Alta),ÁRBOL EXPLICATIVO ALINEADO (sobre partición fugados test),Contract_Month-to-month (+0.496) | tenure (+0.349) | Internet Service_Fiber optic (+0.211) | Number of Referrals (+0.230) | Payment Method_Electronic check (+0.062)

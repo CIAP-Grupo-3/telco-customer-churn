@@ -1,0 +1,4 @@
+Cluster,Nombre_Cluster,Gender,Senior Citizen,Partner,Dependents,Contract,Internet Service,Payment Method,Online Security,Tech Support,Streaming TV,Streaming Movies,Streaming Music,Unlimited Data,Offer,Zip Code
+0,Fuga de Consumo Básico (Baja Antigüedad / Factura Baja),Male (52%),No (83%),No (72%),No (87%),Month-to-month (95%),DSL (69%),Electronic check (41%),No (60%),No (59%),No (60%),No (53%),No (80%),Yes (60%),None (53%),92805 (2%)
+1,Fuga de Clientes Veteranos (Alta Antigüedad / Factura Alta),Female (54%),No (63%),Yes (76%),No (96%),Month-to-month (63%),Fiber optic (89%),Electronic check (54%),No (71%),No (74%),Yes (74%),Yes (81%),Yes (63%),Yes (81%),None (61%),91384 (2%)
+2,Fuga Temprana Alto Valor (Baja Antigüedad / Factura Alta),Female (52%),No (75%),No (83%),No (94%),Month-to-month (96%),Fiber optic (86%),Electronic check (61%),No (87%),No (87%),No (66%),No (66%),No (69%),Yes (92%),None (60%),90742 (1%)
