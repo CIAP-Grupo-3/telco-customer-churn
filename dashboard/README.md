@@ -34,11 +34,13 @@ El dashboard opera bajo un enfoque de **doble motor** integrado en `app.py`:
 
 ---
 
-## Mejoras implementadas en la interfaz
+## Componentes de la interfaz
 
-- **Métricas sin truncamiento:** se implementó renderizado HTML con ajuste de línea en el indicador de *Segmento asignado* y en la ficha de perfil del cliente para evitar cortes con puntos suspensivos (`...`).
-- **Lógica condicional por riesgo:** el cálculo de segmento y el resaltado de estrategia solo se ejecutan cuando el cliente supera el umbral operativo de fuga.
-- **Explicación clara para el agente de retención:** cada tarjeta resume la acción inmediata en llamada y el recuadro inferior detalla cómo aporta la estrategia y por qué corresponde al perfil del cliente consultado.
+- **Selector de cliente:** desplegable por `customerID` para cargar el registro individual a evaluar.
+- **Ficha de perfil del cliente (`render_perfil_cliente`):** cinco tarjetas con los datos clave del cliente: antigüedad en meses, cargo mensual, tipo de contrato, servicio de internet y soporte técnico.
+- **Indicadores clave (KPIs):** tres columnas superiores con la probabilidad calibrada de fuga en porcentaje, el estado de retención (`Contactar` o `Estable`) y el segmento asignado según el clustering.
+- **Cuadrícula de estrategias y detalle (`render_grid_estrategias`):** cuatro tarjetas con ícono, segmento objetivo y resumen de acción, resaltando la estrategia seleccionada cuando el cliente está en fuga y mostrando debajo un recuadro con cómo sirve la estrategia y por qué se asignó al cliente.
+- **Gráfico de explicabilidad (`render_barplot_shap`):** barras horizontales ordenadas por impacto absoluto que muestran qué variables elevan (`#ff0051`) o reducen (`#008bfb`) la probabilidad de fuga.
 
 ---
 
