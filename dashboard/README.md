@@ -40,7 +40,7 @@ El dashboard opera bajo un enfoque de **doble motor** integrado en `app.py`:
 - **Ficha de perfil del cliente (`render_perfil_cliente`):** cinco tarjetas con los datos clave del cliente: antigüedad en meses, cargo mensual, tipo de contrato, servicio de internet y soporte técnico.
 - **Indicadores clave (KPIs):** tres columnas superiores con la probabilidad calibrada de fuga en porcentaje, el estado de retención (`Contactar` o `Estable`) y el segmento asignado según el clustering.
 - **Cuadrícula de estrategias y detalle (`render_grid_estrategias`):** cuatro tarjetas con ícono, segmento objetivo y resumen de acción, resaltando la estrategia seleccionada cuando el cliente está en fuga y mostrando debajo un recuadro con cómo sirve la estrategia y por qué se asignó al cliente.
-- **Gráfico de explicabilidad (`render_barplot_shap`):** barras horizontales ordenadas por impacto absoluto que muestran qué variables elevan (`#ff0051`) o reducen (`#008bfb`) la probabilidad de fuga.
+- **Gráfico de explicabilidad (`render_barplot_shap`):** barras horizontales ordenadas por impacto absoluto que muestran qué variables elevan (`rojo`) o reducen (`celeste`) la probabilidad de fuga.
 
 ---
 
